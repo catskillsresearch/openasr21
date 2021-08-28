@@ -30,12 +30,26 @@ class RecordingTranscriptionSample(Sample):
     def transcript_split(self):
         x_np = self.source.value
         C = self.source.C
+
         speech=[(float(x[-3]), float(x[-2]), x[-1]) for x in self.target.value if len(x)==6]
         speech_segments=[(int(a*C.sample_rate), int(b*C.sample_rate), words)
                          for (a,b,words) in speech
                          if 'IGNORE' not in words]
-        return [AudioTextSample(C, self.key+((lower,upper),), x_np[lower:upper], words.lower())
-                for i, (lower, upper, words) in enumerate(speech_segments)]
+        speechs = [AudioTextSample(C, self.key+((lower,upper),), x_np[lower:upper], words.lower())
+                   for i, (lower, upper, words) in enumerate(speech_segments)]
+
+        ignore_segments=[(int(a*C.sample_rate), int(b*C.sample_rate))
+                         for (a,b,words) in speech
+                         if 'IGNORE' in words]
+        ignores = [AudioTextSample(C, self.key+((lower,upper),), x_np[lower:upper], '')
+                   for i, (lower, upper) in enumerate(ignore_segments)]
+
+        silent=[(float(x[-2]), float(x[-1])) for x in self.target.value if len(x)<6]
+        silent_segments=[(int(a*C.sample_rate), int(b*C.sample_rate)) for (a,b) in silent]
+        silents = [AudioTextSample(C, self.key+((lower,upper),), x_np[lower:upper], '')
+                   for i, (lower, upper) in enumerate(silent_segments)]
+
+        return speechs + ignores + silents
 
     def split_on_silence(self, goal_length_in_seconds):
         C = self.source.C
