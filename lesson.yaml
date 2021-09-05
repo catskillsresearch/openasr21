@@ -1,7 +1,7 @@
 max_words: 50
 max_duration: 2
 batch_size: 512
-max_epochs: 100
+max_epochs: 200
 log_prediction: True
 
 # n_manifest: 20000

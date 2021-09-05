@@ -6,7 +6,14 @@ from omegaconf import OmegaConf
 from duplicate_to import duplicate_to
 from reseed import reseed
 
-def training_manifest(cfg, words, seconds, _n_train = None, _n_validation = None):
+def training_manifest(cfg, L):
+    words = L.max_words
+    seconds = L.max_duration
+    if 'n_train' in L:
+        _n_train = L.n_train
+        _n_validation = L.n_validation
+    else:
+        _n_train = None
 
     reseed()
     conn = db()
