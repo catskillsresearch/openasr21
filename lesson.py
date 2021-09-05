@@ -11,7 +11,10 @@ def lesson(n, max_words, max_seconds, batch_size):
     cfg = OmegaConf.load(f'../experiments/farsi/2021-09-04_010/farsi-EncDecCTCModelBPE-spe-bpe-1024-lesson_{n}.yaml')
     cfg.catskills.training_sample.max_words = max_words
     cfg.catskills.training_sample.max_seconds = max_seconds
+
+    cfg.model.train_ds.max_duration = max_seconds
     cfg.model.train_ds.batch_size = batch_size
+    cfg.model.validation_ds.batch_size = batch_size
 
     cfg = training_manifest(cfg, 
                             cfg.catskills.training_sample.max_words, 
@@ -25,8 +28,11 @@ def lesson(n, max_words, max_seconds, batch_size):
 
     model, trainer = reload_model_with_trainer(cfg)
 
+    del model.cfg.batch_size
+
     model.cfg.train_ds.batch_size = batch_size
     model.cfg.validation_ds.batch_size = batch_size
+    model.cfg.train_ds.max_duration = max_seconds
 
     cfg.model.train_ds.batch_size = batch_size
     cfg.model.validation_ds.batch_size = batch_size
@@ -37,10 +43,11 @@ def lesson(n, max_words, max_seconds, batch_size):
     trainer.max_epochs = cfg.catskills.training_sample.max_epochs
     
     print("MODEL")
-    praml(model.cfg)
+    praml(model.cfg.train_ds)
+    
     print("CFG")
-    praml(cfg)
-
+    praml(cfg.model.train_ds)
+    
     trainer.fit(model)
     cfg.catskills.training_sample.lesson = n+1
     root = f"{cfg.exp_manager.exp_dir}/{cfg.exp_manager.name}-lesson_{cfg.catskills.training_sample.lesson}"
