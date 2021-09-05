@@ -160,16 +160,21 @@ trainer:
   num_nodes: 1
   accelerator: ddp
   accumulate_grad_batches: 1
-  checkpoint_callback: False  # Provided by exp_manager
+  checkpoint_callback: True  # Provided by exp_manager
   logger: False  # Provided by exp_manager
   log_every_n_steps: 1  # Interval of logging.
   val_check_interval: 1.0 # Set to 0.25 to check 4 times per epoch, or an int for number of iterations
 
 exp_manager:
-  exp_dir: null
   name: *name
   create_tensorboard_logger: True
   create_checkpoint_callback: True
+  exp_dir: nemo_experiments # where to store logs and checkpoints
+  checkpoint_callback_params:
+    monitor: "val_wer"
+    mode: "min"
+    save_best_model: true
+    always_save_nemo: true
   create_wandb_logger: False
   wandb_logger_kwargs:
     name: null

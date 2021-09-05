@@ -14,7 +14,7 @@ def configure_model(vocab_size):
         'experiment': '010',
         'model_base_class': 'EncDecCTCModelBPE',
         'vocab_size': vocab_size,
-        'optimize': 'training_batch_wer',
+        'optimize': 'val_wer',
         'train_pct': 0.9,
         'lowercase': 'no_lower_case',
         'max_epochs': 100,

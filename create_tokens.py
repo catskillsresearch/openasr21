@@ -1,5 +1,4 @@
 import os
-from save_config import save_config
 
 def create_tokens(cfg):
     cfg.model.tokenizer.dir = f"{cfg.exp_manager.exp_dir}/tokenizer_{cfg.catskills.tokenizer}_{cfg.model.tokenizer.type}_v{cfg.catskills.vocab_size}/"
@@ -14,5 +13,4 @@ def create_tokens(cfg):
       --spe_type="{cfg.model.tokenizer.type}"\
       --log"""
     os.system(cmd)
-    save_config(cfg)
     return cfg

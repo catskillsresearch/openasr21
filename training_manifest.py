@@ -3,11 +3,12 @@ from random import shuffle
 import pandas as pd
 from jsave import jsaverows
 from omegaconf import OmegaConf
-from save_config import save_config
 from duplicate_to import duplicate_to
+from reseed import reseed
 
 def training_manifest(cfg, words, seconds, _n_train = None, _n_validation = None):
 
+    reseed()
     conn = db()
     query = f"""
             select recording, start, finish, n_seconds, n_words, txt 
@@ -67,7 +68,5 @@ def training_manifest(cfg, words, seconds, _n_train = None, _n_validation = None
         'n_manifest': n_manifest,
         'n_train': n_train,
         'n_validation': n_manifest - n_train})
-
-    save_config(cfg)
 
     return cfg
