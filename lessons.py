@@ -1,0 +1,75 @@
+from omegaconf import OmegaConf, open_dict
+from reload_model_with_trainer import reload_model_with_trainer
+from training_manifest import training_manifest
+from praml import praml
+from save_config import save_config
+from evaluate_wer import evaluate_wer
+import warnings
+warnings.filterwarnings('ignore')
+
+def lessons(n):
+    L = OmegaConf.load("lesson_somali.yaml")
+    cfg = OmegaConf.load(f'../experiments/somali/2021-09-05_001/somali-EncDecCTCModelBPE-spe-bpe-1024-lesson_{n}.yaml')
+    L.lesson = n+1
+    cfg.model.train_ds.batch_size = L.batch_size
+    cfg.model.validation_ds.batch_size = L.batch_size
+    cfg.model.train_ds.max_duration = L.max_duration
+
+    cfg = training_manifest(cfg, L)
+    try:
+        del cfg.model.spec_augment
+    except:
+        pass
+
+    model, trainer = reload_model_with_trainer(cfg)
+
+    model.cfg.train_ds.batch_size = L.batch_size
+    model.cfg.validation_ds.batch_size = L.batch_size
+    model.cfg.train_ds.max_duration = L.max_duration
+
+    cfg.model.train_ds.batch_size = L.batch_size
+    cfg.model.validation_ds.batch_size = L.batch_size
+
+    trainer.max_epochs = L.max_epochs
+    
+    try:
+        with open_dict(model.cfg):
+            del model.cfg.spec_augment
+        print("MODEL deleted spec_augment")
+    except:
+        print("MODEL no spec_augment")
+
+    if 0:
+        print("CFG")
+        praml(cfg.model.train_ds)
+
+    model._wer.log_prediction = L.log_prediction
+
+       
+    print("MODEL")
+    praml(model.cfg)
+    
+    trainer.fit(model)
+
+    with open_dict(L):
+        L.validation_wer = float(evaluate_wer(model, cfg.model.validation_ds))
+        L.train_wer = float(evaluate_wer(model, cfg.model.train_ds))
+
+    with open_dict(cfg.catskills):
+        cfg.catskills.lesson = L
+
+    praml(L)
+
+    root = f"{cfg.exp_manager.exp_dir}/{cfg.exp_manager.name}-lesson_{L.lesson}"
+    cfg.catskills.config_fn = f"{root}.yaml"
+    cfg.catskills.model_fn = f"{root}.nemo"
+    model.save_to(cfg.catskills.model_fn)
+    save_config(cfg)
+    print("saved", cfg.catskills.model_fn)
+
+if __name__=="__main__":
+    import sys
+    n = int(sys.argv[1])
+    print('starting from prior lesson', n)
+    lessons(n)
+    print("next lesson", n+1)
