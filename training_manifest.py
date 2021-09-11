@@ -33,7 +33,9 @@ def training_manifest(cfg, L):
         'text': sample.txt}
         for _, sample in manifest.iterrows()]
 
-    shuffle(manifest_js)
+    if L.shuffle:
+        shuffle(manifest_js)
+
     jsaverows(cfg.catskills.manifest_fn, tokenizer_manifest_js)
     n_manifest = 2*int(len(manifest_js)/2.)
     manifest_js = manifest_js[0:n_manifest]

@@ -34,6 +34,7 @@ from corpus where language='{L.language}' and txt != ''"""
     except:
         pass
 
+    query += '\norder by recording, start, finish'
     return query
 
 if __name__=="__main__":

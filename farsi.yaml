@@ -1,11 +1,14 @@
 manifest:
    language: farsi
-   min_words: 1
-   max_words: 1
-   min_duration: 0.1
-   max_duration: 1
-   min_graphemes: 1
-   max_graphemes: 2
+   shuffle: True
+   
+#   min_words: 1
+#   max_words: 1
+   min_duration: 16
+   max_duration: 35
+
+#   min_graphemes: 1
+#   max_graphemes: 2
 
 # was 156:
 batch_size: 20
@@ -15,7 +18,7 @@ log_prediction: False
 
 optim:
    name: adam
-   lr: .001
+   lr: .00000008
    betas:
    - 0.9
    - 0.999
@@ -24,5 +27,5 @@ optim:
      name: CosineAnnealing
      warmup_steps: null
      warmup_ratio: 0.05
-     min_lr: 1.0e-08
+     min_lr: 1.0e-09
      last_epoch: -1
