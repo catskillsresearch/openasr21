@@ -1,5 +1,5 @@
-max_words: 50
-max_duration: 2
+max_words: 5
+max_duration: 3
 batch_size: 512
 max_epochs: 200
 log_prediction: True

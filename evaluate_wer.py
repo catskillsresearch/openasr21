@@ -1,5 +1,7 @@
 def evaluate_wer (model, manifest):
     
+    model._wer.log_prediction = True
+
     # Setup the test data loader and make sure the model is on GPU
     model.setup_test_data(test_data_config=manifest)
     model.cuda()

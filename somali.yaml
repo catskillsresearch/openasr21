@@ -1,0 +1,16 @@
+manifest:
+	language: somali
+	min_words: 1
+	max_words: 1
+	min_duration: 0.2		
+	max_duration: 1
+	min_graphemes: 1
+	max_graphemes: 1
+	
+batch_size: 8
+max_epochs: 10
+log_prediction: True
+
+# n_manifest: 20000
+# n_train: 8660
+# n_validation: 964
