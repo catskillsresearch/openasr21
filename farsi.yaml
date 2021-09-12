@@ -2,23 +2,22 @@ manifest:
    language: farsi
    shuffle: True
    
-#   min_words: 1
-#   max_words: 1
-   min_duration: 16
-   max_duration: 35
+   min_words: 1
+   max_words: 2
+   min_duration: 0.1
+   max_duration: 1.0
 
-#   min_graphemes: 1
-#   max_graphemes: 2
+   min_graphemes: 1
+   max_graphemes: 10
 
-# was 156:
-batch_size: 20
+batch_size: 156
 
-max_epochs: 100
+max_epochs: 30
 log_prediction: False
 
 optim:
    name: adam
-   lr: .00000008
+   lr: .000007
    betas:
    - 0.9
    - 0.999

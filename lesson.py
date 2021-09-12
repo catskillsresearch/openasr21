@@ -19,6 +19,7 @@ def lesson(lesson_plan, best_epoch, next_epoch):
     language = L.manifest.language
     fn = glob(f'../experiments/{language}/*/{language}-EncDecCTCModelBPE-spe-bpe-1024-lesson_{best_epoch}.yaml')[0]
     print('loading', fn)
+    L.from_lesson = best_epoch
     L.lesson = next_epoch
     cfg = OmegaConf.load(fn)
 
@@ -67,18 +68,47 @@ def lesson(lesson_plan, best_epoch, next_epoch):
     praml(L)
 
     conn = db()
-    S = [(L.lesson, L.validation_wer, L.train_wer, L.manifest.min_duration, L.manifest.max_duration, best_epoch)]
-    experiment = pd.DataFrame(S, columns=['lesson', 'validation_wer', 'train_wer',
-                                          'min_duration', 'max_duration', 'from_lesson'])
+    S = [(language,
+          L.lesson,
+          L.batch_size,
+          L.max_epochs,
+          L.validation_wer,
+          L.train_wer,
+          L.manifest.min_duration,
+          L.manifest.max_duration,
+          L.manifest.min_words,
+          L.manifest.max_words,
+          L.manifest.min_graphemes,
+          L.manifest.max_graphemes,
+          cfg.catskills.training_sample.n_manifest,
+          cfg.catskills.training_sample.n_train,
+          cfg.catskills.training_sample.n_validation)]
+
+    experiment = pd.DataFrame(S, 
+            columns=['language', 
+                     'lesson', 'batch_size', 'max_epochs',
+                     'validation_wer', 'train_wer',
+                     'min_duration', 'max_duration', 'min_words', 'max_words','min_graphemes', 'max_graphemes',
+                     'n_manifest', 'n_train', 'n_validation'])
+
     experiment.to_sql(name='experiment', con=conn,
-                  if_exists='append', 
-                  index = False, 
-                  dtype={'lesson': 'integer',
-                         'validation_wer': 'real',
-                         'train_wer': 'real',
-                         'min_duration': 'real', 
-                         'max_duration': 'real',
-                         'best_epoch': 'integer' })
+                      if_exists='append', 
+                      index = False, 
+                      dtype={'language': 'text',
+                             'lesson': 'integer',
+                             'batch_size': 'integer',
+                             'max_epochs': 'integer',
+                             'validation_wer': 'real',
+                             'train_wer': 'real',
+                             'min_duration': 'real', 
+                             'max_duration': 'real',
+                             'min_words': 'integer', 
+                             'max_words': 'integer',
+                             'min_graphemes': 'integer', 
+                             'max_graphemes': 'integer',
+                             'n_manifest': 'integer',
+                             'n_train': 'integer',
+                             'n_validation': 'integer'})
 
 if __name__=="__main__":
     import sys
@@ -87,4 +117,3 @@ if __name__=="__main__":
     best_epoch = int(sys.argv[2])
     next_epoch = int(sys.argv[3])
     lesson(lesson_plan, best_epoch, next_epoch)
-
