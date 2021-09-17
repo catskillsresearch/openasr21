@@ -72,6 +72,7 @@ def lesson(lesson_plan, best_epoch, next_epoch):
           L.lesson,
           L.batch_size,
           L.max_epochs,
+          L.optim.lr,
           L.validation_wer,
           L.train_wer,
           L.manifest.min_duration,
@@ -86,7 +87,7 @@ def lesson(lesson_plan, best_epoch, next_epoch):
 
     experiment = pd.DataFrame(S, 
             columns=['language', 
-                     'lesson', 'batch_size', 'max_epochs',
+                     'lesson', 'batch_size', 'max_epochs', 'lr',
                      'validation_wer', 'train_wer',
                      'min_duration', 'max_duration', 'min_words', 'max_words','min_graphemes', 'max_graphemes',
                      'n_manifest', 'n_train', 'n_validation'])
@@ -100,6 +101,7 @@ def lesson(lesson_plan, best_epoch, next_epoch):
                              'max_epochs': 'integer',
                              'validation_wer': 'real',
                              'train_wer': 'real',
+                             'lr': 'real',
                              'min_duration': 'real', 
                              'max_duration': 'real',
                              'min_words': 'integer', 

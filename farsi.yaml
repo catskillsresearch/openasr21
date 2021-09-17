@@ -3,21 +3,21 @@ manifest:
    shuffle: True
    
    min_words: 1
-   max_words: 2
+   max_words: 1000
    min_duration: 0.1
-   max_duration: 1.0
+   max_duration: 3.4
 
    min_graphemes: 1
-   max_graphemes: 10
+   max_graphemes: 1000
 
-batch_size: 156
+batch_size: 306
 
 max_epochs: 30
 log_prediction: False
 
 optim:
    name: adam
-   lr: .000007
+   lr: .00000000008
    betas:
    - 0.9
    - 0.999
@@ -26,5 +26,5 @@ optim:
      name: CosineAnnealing
      warmup_steps: null
      warmup_ratio: 0.05
-     min_lr: 1.0e-09
+     min_lr: 1.0e-11
      last_epoch: -1
