@@ -13,6 +13,7 @@ import torch
 import pandas as pd
 from db import db
 from wer_cost import wer_cost
+import time
 
 def lesson(L, best_epoch, next_epoch):
     torch.autograd.set_detect_anomaly(True) 
@@ -38,9 +39,10 @@ def lesson(L, best_epoch, next_epoch):
     cfg = training_manifest(cfg, L.manifest, next_epoch)
 
     model, trainer = reload_model_with_trainer(cfg, L)
-
+    cfg.catskills.training_start_time = time.time()
     trainer.fit(model)
-
+    cfg.catskills.training_end_time = time.time()
+    
     root = f"{cfg.exp_manager.exp_dir}/{cfg.exp_manager.name}-lesson_{L.lesson}"
     cfg.catskills.config_fn = f"{root}.yaml"
     cfg.catskills.model_fn = f"{root}.nemo"
