@@ -12,10 +12,10 @@ from glob import glob
 import torch
 import pandas as pd
 from db import db
+from wer_cost import wer_cost
 
-def lesson(lesson_plan, best_epoch, next_epoch):
+def lesson(L, best_epoch, next_epoch):
     torch.autograd.set_detect_anomaly(True) 
-    L = OmegaConf.load(lesson_plan)
     language = L.manifest.language
     fn = glob(f'../experiments/{language}/*/{language}-EncDecCTCModelBPE-spe-bpe-1024-lesson_{best_epoch}.yaml')[0]
     print('loading', fn)
@@ -35,7 +35,7 @@ def lesson(lesson_plan, best_epoch, next_epoch):
     except:
         pass
 
-    cfg = training_manifest(cfg, L.manifest)
+    cfg = training_manifest(cfg, L.manifest, next_epoch)
 
     model, trainer = reload_model_with_trainer(cfg, L)
 
@@ -49,13 +49,14 @@ def lesson(lesson_plan, best_epoch, next_epoch):
 
     cfg.model.train_ds.batch_size = int(L.batch_size/2)
     cfg.model.validation_ds.batch_size = int(L.batch_size/2)
-    
+
     print("CFG")
     praml(cfg.model.train_ds)
 
     with open_dict(L):
         L.validation_wer = float(evaluate_wer(model, cfg.model.validation_ds))
         L.train_wer = float(evaluate_wer(model, cfg.model.train_ds))
+        L.wer_cost = wer_cost(L)
 
     with open_dict(cfg.catskills):
         cfg.catskills.lesson = L
@@ -114,8 +115,8 @@ def lesson(lesson_plan, best_epoch, next_epoch):
 
 if __name__=="__main__":
     import sys
-    print("AAGH", sys.argv)
-    lesson_plan = f'{sys.argv[1]}.yaml'
+    lesson_plan = sys.argv[1]
     best_epoch = int(sys.argv[2])
     next_epoch = int(sys.argv[3])
-    lesson(lesson_plan, best_epoch, next_epoch)
+    L = OmegaConf.load(lesson_plan)
+    lesson(L, best_epoch, next_epoch)

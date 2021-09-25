@@ -1,30 +1,33 @@
 manifest:
-   language: farsi
-   shuffle: True
-   
-   min_words: 1
-   max_words: 1000
-   min_duration: 0.1
-   max_duration: 3.4
-
-   min_graphemes: 1
-   max_graphemes: 1000
-
-batch_size: 306
-
-max_epochs: 30
-log_prediction: False
+  language: farsi
+  shuffle: true
+  min_words: 1
+  max_words: 1000
+  min_duration: 0.1
+  max_duration: 13
+  min_graphemes: 1
+  max_graphemes: 1000
+batch_size: 64
+max_epochs: 20
+log_prediction: false
 
 optim:
-   name: adam
-   lr: .00000000008
-   betas:
-   - 0.9
-   - 0.999
-   weight_decay: 0.0001
-   sched:
-     name: CosineAnnealing
-     warmup_steps: null
-     warmup_ratio: 0.05
-     min_lr: 1.0e-11
-     last_epoch: -1
+  name: novograd
+  # _target_: nemo.core.optim.optimizers.Novograd
+  lr: 1e12
+  # optimizer arguments
+  betas: [0.95, 0.5]
+  weight_decay: 0.001
+
+  # scheduler setup
+  sched:
+    name: PolynomialHoldDecayAnnealing
+
+    # Scheduler params
+    power: 2.0
+    warmup_ratio: 0.05
+    hold_ratio: 0.45
+    min_lr: 1e-20
+    last_epoch: -1
+
+num_workers: 1

@@ -17,6 +17,7 @@ experiment = pd.DataFrame(S,
                      'validation_wer', 'train_wer',
                      'min_duration', 'max_duration', 'min_words', 'max_words','min_graphemes', 'max_graphemes',
                      'n_manifest', 'n_train', 'n_validation'])
+
 experiment.to_sql(name='experiment', con=db(),
                   if_exists='replace', 
                   index = False, 

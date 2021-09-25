@@ -8,9 +8,9 @@ from omegaconf import OmegaConf
 from reseed import reseed
 from training_query import training_query
 
-def training_manifest(cfg, L):
+def training_manifest(cfg, L, lesson):
 
-    reseed()
+    reseed(lesson)
     conn = db()
     query = training_query(L)
     manifest=pd.read_sql(query, conn)
@@ -35,6 +35,9 @@ def training_manifest(cfg, L):
 
     if L.shuffle:
         shuffle(manifest_js)
+        print("SHUFFLE")
+    else:
+        print("NO SHUFFLE")
 
     jsaverows(cfg.catskills.manifest_fn, tokenizer_manifest_js)
     n_manifest = 2*int(len(manifest_js)/2.)

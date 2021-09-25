@@ -1,7 +1,7 @@
 import random
 import datetime
 
-def reseed():
-    seed = int(datetime.datetime.now().timestamp())
+def reseed(lesson):
+    seed = int(lesson)
     random.seed(seed)
 

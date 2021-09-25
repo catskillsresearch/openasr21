@@ -14,11 +14,11 @@ def reload_model_with_trainer(cfg, L):
         model.cfg.test_ds.batch_size = L.batch_size
         model.cfg.train_ds.batch_size = L.batch_size
         model.cfg.train_ds.max_duration = L.manifest.max_duration
-        model.cfg.train_ds.num_workers = 1
+        model.cfg.train_ds.num_workers = L.num_workers
         model.cfg.train_ds.pin_memory = True
         model.cfg.train_ds.use_start_end_token = True
         model.cfg.validation_ds.batch_size = L.batch_size
-        model.cfg.validation_ds.num_workers = 1
+        model.cfg.validation_ds.num_workers = L.num_workers
         model.cfg.validation_ds.pin_memory = True
         model.cfg.validation_ds.use_start_end_token = True
         
