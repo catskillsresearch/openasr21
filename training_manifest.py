@@ -42,7 +42,7 @@ def training_manifest(cfg, L, lesson):
     jsaverows(cfg.catskills.manifest_fn, tokenizer_manifest_js)
     n_manifest = 2*int(len(manifest_js)/2.)
     manifest_js = manifest_js[0:n_manifest]
-    train_pct = cfg.catskills.train_pct
+    train_pct = L.train_pct
     n_train = int(train_pct * n_manifest)
     n_train = 2*int(n_train/2.)
     train_manifest_js = manifest_js[0:n_train]
