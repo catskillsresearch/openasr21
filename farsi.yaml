@@ -4,17 +4,19 @@ manifest:
   min_words: 1
   max_words: 1000
   min_duration: 0.1
-  max_duration: 13
+  max_duration: 1.1
+  
   min_graphemes: 1
   max_graphemes: 1000
-batch_size: 64
-max_epochs: 20
+  train_pct: 0.9
+batch_size: 1050
+max_epochs: 100
 log_prediction: false
 
 optim:
   name: novograd
   # _target_: nemo.core.optim.optimizers.Novograd
-  lr: 1e12
+  lr: 1e-4
   # optimizer arguments
   betas: [0.95, 0.5]
   weight_decay: 0.001
@@ -30,4 +32,4 @@ optim:
     min_lr: 1e-20
     last_epoch: -1
 
-num_workers: 1
+num_workers: 2
