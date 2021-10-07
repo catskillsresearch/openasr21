@@ -3,21 +3,20 @@ from tqdm.auto import tqdm
 
 class Cfg:
 
-    def __init__(self, _stage, _sample_rate, _language, 
-                 _challenge='openasr21',
-                 _phase='build', 
-                 _release='001'):
-        self.challenge = _challenge
+    def __init__(self, _stage, _sample_rate, _challenge, _language, _phase, _model, _release, _maxduration = 3):
         self.stage = _stage
         self.sample_rate = _sample_rate
+        self.challenge = _challenge
         self.language = _language
         self.phase = _phase
+        self.model = _model
         self.release = _release
         self.data_dir=f'{self.stage}/{self.challenge}_{self.language}'
         self.build_dir=f'{self.data_dir}/{self.phase}'
         self.audio_split_dir=f'{self.build_dir}/wav_split'
         self.txt_split_dir=f'{self.build_dir}/txt_split'
         self.roman_split_dir=f'{self.build_dir}/roman_split'
+        self.max_duration = _maxduration
         os.system(f'mkdir -p {self.build_dir}')
         os.system(f'mkdir -p {self.audio_split_dir}')
         os.system(f'mkdir -p {self.txt_split_dir}')

@@ -3,47 +3,60 @@
 '''
 	Usage:
 
-		python OpenASR_convert_reference_transcript.py \
-		-f BABEL_BP_101_10470_20111118_172644_inLine.txt \
+		python OPENASR21_convert_reference_transcript.py \
+		-l Cantonese
+		-i BABEL_BP_101_10470_20111118_172644_inLine.txt \
+		-c 1
 		-o tmp
 '''
 
-import os, re, shutil
+import os, re
 import argparse
 import pandas as pd
 import csv
 
-def tokenize(label):
+def tokenize(label, language):
 
-	words = label.split(" ")
+	#remove some tags, marks, characters and punctuations if any
+	language = language.lower()
+	if language == "farsi":
+		label_punc_rm = re.sub('\.(?!\d)|\,|\?|\u200c|\=|\"|\!', '', label)
+	else:
+		label_punc_rm = re.sub('\.(?!\d)|\,|\?|\u200c|\"|\!', '', label)
 
-	#1. delete some separate tags
-	words_deleted = list(filter(lambda x: x not in ["(())",
-													"<no-speech>",
-													"~",
-													"<sta>",
-													"<lipsmack>", "<breath>", "<cough>", "<laugh>", "<click>", "<ring>", "<dtmf>", "<int>",
-													"<male-to-female>", "<female-to-male>"],
-													words))
+	characters_rm = ["(())",
+				"<no-speech>",
+				"--",
+				"~",
+				"<sta>",
+				"%incomplete",
+				"<lipsmack>", "<breath>", "<cough>", "<laugh>", "<click>", "<ring>", "<dtmf>", "<int>", "<misc>", "<dtmf>",
+				"<male-to-female>", "<female-to-male>"]
 
-	#2. convert optional deletable tags and delete remaining tags
+	label_char_rm = label_punc_rm
+	for character in characters_rm:
+		label_char_rm = label_char_rm.replace(character, "")
+
+	words = label_char_rm.split()
+
+	#convert optional deletable tag
 	def optional_deletable_space(word):
 
 		if word == "<hes>" or word == "<foreign>" or re.match('^\-.*', word) or re.match('.*\-$', word):
-			return "(%s)" % word
-		elif re.match('\*.*\*',word):
-			return "(%s)" % word.strip('*')
-		elif "_" in word and word != "_":
-			return re.sub("[\_]"," ",word)
-		elif re.match('\/.*\/', word):
-			return "%s" % word.strip('/')
-		else:
-			return word
+			word = "(%s)" % word
+		if re.match('\*.*\*',word):
+			word = "(%s)" % word.strip('*')
+		if "_" in word and word != "_":
+			word = re.sub("[\_]"," ",word)
+		if re.match('\/.*\/', word):
+			word = "%s" % word.strip('/')
 
-	words_tokenized = list(map(optional_deletable_space, words_deleted))
+		return word
+
+	words_tokenized = list(map(optional_deletable_space, words))
 
 	if len(words_tokenized) > 0:
-		#3. replace with the string "IGNORE_TIME_SEGMENT_IN_SCORING" when <overlap> or <prompt> appears.
+		#replace with the string "IGNORE_TIME_SEGMENT_IN_SCORING" when <overlap> or <prompt> appears.
 		if "<overlap>" in words_tokenized or "<prompt>" in words_tokenized:
 			label_tokenized = "IGNORE_TIME_SEGMENT_IN_SCORING"
 		else:
@@ -51,11 +64,9 @@ def tokenize(label):
 	else:
 		label_tokenized = ""
 
-	label_final = re.sub('\.(?!\d)|\,|\?', '', label_tokenized)
+	return label_tokenized
 
-	return label_final
-
-def txt_to_stm(df, filename, channel):
+def txt_to_stm(df, filename, channel_name, language):
 
 	time = []
 	label = []
@@ -77,16 +88,15 @@ def txt_to_stm(df, filename, channel):
 	df_new = pd.DataFrame({key:pd.Series(value) for key, value in dict_new.items()})
 
 	records = []
-	channel_name = 1 if channel == "inLine" else 2
 
 	for v, w in zip(df_new["time"][:-1], df_new["time"][1:]):
 
 		if isinstance(df_new[df_new['time'] == v]['label'].item(),str):
-			tokenized_text = tokenize(df_new[df_new['time'] == v]['label'].item())
+			tokenized_text = tokenize(df_new[df_new['time'] == v]['label'].item(), language)
 		else:
-			tokenized_text = tokenize(str(df_new[df_new['time'] == v]['label'].item()))
+			tokenized_text = tokenize(str(df_new[df_new['time'] == v]['label'].item()), language)
 
-		#4. if normalized transcript is empty, speakerid will be added interSeg suffix
+		#if normalized transcript is empty, speakerid will be added interSeg suffix
 		if tokenized_text == "":
 			speaker_name_new = "{}_{}interSeg".format(filename, channel_name)
 			record = [filename, channel_name, speaker_name_new, v, w]
@@ -94,20 +104,25 @@ def txt_to_stm(df, filename, channel):
 		else:
 			record = [filename, channel_name, "{}_{}".format(filename, channel_name), v, w, tokenized_text]
 
+		record = ['{:0.3f}'.format(x) if isinstance(x, float) else x for x in record]
 		records.append(record)
 
 	return records
 
 def convert_from_transcript(args):
 
-	file = "_".join(os.path.basename(args.transcript_file).split("_")[:-1])
-	channel = os.path.basename(args.transcript_file).split("_")[-1].split(".")[-2]
+	file_base = os.path.basename(args.input_transcript).split(".")[0]
 
-	print("Converting {} transcript into stm format".format(args.transcript_file))
-	transcript_df = pd.read_csv(args.transcript_file, sep = "\n", header = None, names = ["content"])
-	result = txt_to_stm(transcript_df, file, channel)
+	if file_base.split("_")[-1] == "inLine" or file_base.split("_")[-1] == "outLine":
+		new_file_base = "_".join(file_base.split("_")[:-1])
+	else:
+		new_file_base = file_base
 
-	transcript_stm = "{}.stm".format(os.path.basename(args.transcript_file).split(".")[0])
+	print("Converting {} transcript into stm format".format(args.input_transcript))
+	transcript_df = pd.read_csv(args.input_transcript, sep = "\n", header = None, names = ["content"], quoting = 3)
+	result = txt_to_stm(transcript_df, new_file_base, str(args.channel), args.language)
+
+	transcript_stm = "{}.stm".format(file_base)
 
 	if args.output_directory:
 		output_file = os.path.join(args.output_directory, transcript_stm)
@@ -130,23 +145,20 @@ def convert_from_transcript(args):
 	output.close()
 
 def main():
-    parser = argparse.ArgumentParser(description='Convert transcript into stm format')
-    parser.add_argument('-f','--transcript_file', type=str, required=True, help='Input file containing the transcript in dev/train data')
-    parser.add_argument('-o','--output_directory', type=str, help='Output directory containing the transcript in STM format')
+	parser = argparse.ArgumentParser(description='Convert OPENASR21 transcript into stm format')
+	parser.add_argument('-l','--language', type=str, required=True, help='indicates the language of the input transcript file (e.g., Mandarin)')
+	parser.add_argument('-i','--input_transcript', type=str, required=True, help='input file containing the transcript in dev/train data')
+	parser.add_argument('-c','--channel', type=str, required=True, help='indicates the channel ID. If the file is part of conversational telephone speech, the inline channel is designated as 1 while the outline channel is designated as 2. Otherwise, the channel ID is 1.')
+	parser.add_argument('-o','--output_directory', type=str, help='output directory containing the transcript in STM format')
 
-    parser.set_defaults(func=convert_from_transcript)
+	parser.set_defaults(func=convert_from_transcript)
 
-    args = parser.parse_args()
-    if hasattr(args, 'func') and args.func:
-        args.func(args)
-    else:
-        parser.print_help()
+	args = parser.parse_args()
 
-    args = parser.parse_args()
+	if hasattr(args, 'func') and args.func:
+		args.func(args)
+	else:
+		parser.print_help()
 
 if __name__ == '__main__':
-    main()
-
-
-
-
+	main()
