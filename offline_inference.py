@@ -9,6 +9,7 @@ def offline_inference(data_layer, data_loader, vad_model, demo, wave_file, STEP 
     CHANNELS = 1 # number of audio channels (expect mono signal)
     RATE = 16000 # sample rate, Hz
     CHUNK_SIZE = int(FRAME_LEN*RATE)
+
     vad = FrameVAD(data_layer, data_loader, vad_model, model_definition = {
                    'sample_rate': demo.SAMPLE_RATE,
                    'AudioToMFCCPreprocessor': demo.cfg.preprocessor,
@@ -18,10 +19,10 @@ def offline_inference(data_layer, data_loader, vad_model, demo, wave_file, STEP 
                threshold=threshold,
                frame_len=FRAME_LEN, frame_overlap = (WINDOW_SIZE-FRAME_LEN)/2,
                offset=0)
-
     wf = wave.open(wave_file, 'rb')
+    print("REMOVE USE OF PYAUDIO")
     p = pa.PyAudio()
-
+    
     empty_counter = 0
 
     preds = []

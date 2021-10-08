@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/home/catskills/anaconda3/envs/nemo/bin/python
 # -*-coding:Utf-8 -*
 '''
 	Usage:

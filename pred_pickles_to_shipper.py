@@ -64,7 +64,7 @@ def pred_pickles_to_shipper(stage, samplerate, challenge, language, phase, model
                line='\t'.join([str(x) for x in row])
                f.write(f"{line}\n")
     os.chdir(shipping_dir)
-    tar_fn=f'../../../catskills_openASR20_{C.language}_{C.phase}_{C.release}.tgz'
+    tar_fn=f'../../../catskills_{challenge}_{language}_{phase}_{model}_{maxduration}.tgz'
     with tarfile.open(tar_fn, "w:gz") as tar: 
         for fn in glob('*.ctm'): 
             tar.add(fn)
