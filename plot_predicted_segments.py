@@ -17,4 +17,3 @@ def plot_predicted_segments(timeline, normalized_power, speech_mask, segment_tra
             break
         text(y, 1.2, phrase, color='brown')
         axvline(x=y,color='orange')
-        

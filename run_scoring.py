@@ -1,20 +1,18 @@
 #!/home/catskills/anaconda3/envs/nemo/bin/python
 
 import os, sys
-from Cfg import Cfg
 from tqdm.auto import tqdm
 from glob import glob
 
 stage, samplerate, challenge, language, phase, model, release, maxduration  = sys.argv[1:]
-C = Cfg(stage, samplerate, challenge, language, phase, model, release, maxduration)
-scoring=f'scoring/{language}/{phase}/{release}'
+
+scoring=f'scoring/{language}/{phase}/{model}'
 os.system(f'mkdir -p {scoring}')
-splits=C.split_files()
-recordings=list(set(['_'.join(split['key'][0:7]) for split in splits]))
-for recording in tqdm(recordings):
-    ref_file=f'../NIST/openasr20_{C.language}/{C.phase}/transcription_stm/{recording}.stm'
-    ctm_file=f'ship/{C.language}/{phase}/{release}/{recording}.ctm'
+stm_dir=f"stms/{language}/{phase}"
+ctm_dir=f"ship/{language}/{phase}/{release}"
+stms=list(sorted(glob(f"{stm_dir}/*.stm")))
+ctms=list(sorted(glob(f"{ctm_dir}/*.ctm")))
+for i, (ref_file, ctm_file) in enumerate(zip(stms, ctms)):
     cmd=f'../SCTK/bin/sclite -r {ref_file} stm -h {ctm_file} ctm -F -D -O {scoring} -o sum rsum pralign prf -e utf-8'
     print(cmd)
     os.system(cmd)
-    break

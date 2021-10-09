@@ -4,8 +4,10 @@ def align_seg_words(seg_words):
     ([seg_start, seg_end], seg_wrds) = seg_words
     seg_duration=seg_end-seg_start
     n_seg_wrds=len(seg_wrds)
-    word_duration=seg_duration//n_seg_wrds
-    seg_duration, word_duration
+    if n_seg_wrds:
+        word_duration=seg_duration//n_seg_wrds
+    else:
+        word_duration=0
     seg_word_boundaries=np.hstack([np.linspace(seg_start, seg_end-word_duration, n_seg_wrds).astype(int), [seg_end]])
     seg_aligned_wrds=[(seg_word_boundaries[i], seg_word_boundaries[i+1], seg_wrds[i]) for i in range(n_seg_wrds)]
     return seg_aligned_wrds

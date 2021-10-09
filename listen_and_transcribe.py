@@ -10,15 +10,15 @@ from plot_predicted_segments import plot_predicted_segments
 from matplotlib.pyplot import *
 from smoothhtooms import smoothhtooms
 
-def listen_and_transcribe(C, model, max_duration, gold, audio, debug=False):
+def transcriber(sample_rate, model, max_duration, gold, audio, debug=False):
     audio /= max(abs(audio.min()), abs(audio.max()))
     size=audio.shape[0]
-    T=size/C.sample_rate
-    X=np.arange(size)/C.sample_rate
+    T=size/sample_rate
+    X=np.arange(size)/sample_rate
     Z=np.zeros(size)
-    S = librosa.feature.melspectrogram(y=audio, sr=C.sample_rate, n_mels=64, fmax=8000)
+    S = librosa.feature.melspectrogram(y=audio, sr=sample_rate, n_mels=64, fmax=8000)
     dt_S=T/S.shape[1]
-    samples_per_spect=int(dt_S*C.sample_rate)
+    samples_per_spect=int(dt_S*sample_rate)
     S_dB = librosa.power_to_db(S, ref=np.max)
     s_dB_mean=np.mean(S_dB,axis=0)
     max_samples=int(max_duration/dt_S)
@@ -75,8 +75,8 @@ def listen_and_transcribe(C, model, max_duration, gold, audio, debug=False):
         read_heads.append(read_head)
         start=start_at*samples_per_spect
         end=start_at+stop_at*samples_per_spect
-        display_start=max(0, start-5*C.sample_rate)
-        display_end=end+5*C.sample_rate
+        display_start=max(0, start-5*sample_rate)
+        display_end=end+5*sample_rate
         smooth_abs=smoothhtooms(np.abs(audio[start:end]), 100)
         smooth_abs_max=smooth_abs.max()
         if smooth_abs_max < 0.05:
@@ -93,18 +93,22 @@ def listen_and_transcribe(C, model, max_duration, gold, audio, debug=False):
                 plot(X[start:end],Z[start:end],color='red',linewidth=3)
                 title('INCLUDED')
                 show()
-            try:
-                segment_transcript, timeline, normalized_power, speech_mask, clip_audio=\
-                    predicted_segment_transcript(C, model, audio, start, end, s_dB_mean, samples_per_spect, dt_S)
+            rec = predicted_segment_transcript(sample_rate, model, audio, start, end, s_dB_mean, samples_per_spect, dt_S, debug)
+            if rec:
+                segment_transcript, timeline, normalized_power, speech_mask, clip_audio=rec
+                print("transcript", segment_transcript)
                 transcriptions.extend(segment_transcript)
                 if debug: 
                     plot_predicted_segments(timeline, normalized_power, speech_mask, segment_transcript, gold)
                     show()
-            except:
-                if debug: 
-                    print("empty translation")
+            else:
+                print("NO RESULT")
+                print(f"start,end=[{start},{end}]")
     transcriptions = [(time, time+duration, pred) for time, duration, pred in transcriptions]
     return transcriptions
+
+def listen_and_transcribe(C, model, max_duration, gold, audio, debug=False):
+    return transcriber(C.sample_rate, model, max_duration, gold, audio, debug)
 
 if __name__=="__main__":
     from multiprocessing import Pool

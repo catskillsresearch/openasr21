@@ -26,19 +26,24 @@ platinum=asr_model.transcribe(paths2audio_files=audio_fns,batch_size=256)
 def word_length(x):
     return len(x.split(' '))
 
-columns = ['language', 'lesson', 
+columns = ['language', 'lesson', 'audio_filepath',
            'gold', 'n_words_gold', 'n_graphemes_gold', 'n_seconds_gold',
            'pred', 'n_words_pred', 'n_graphemes_pred',
            'wer']
-results = [(language,
+results = [(
+          language,
           best_epoch,
+          corp['audio_filepath'],
+
           corp['text'], 
           word_length(corp['text']), 
           len(corp['text']),
           corp['duration'], 
+
           hypo, 
           word_length(corp['text']), 
           len(hypo),
+
           word_error_rate(hypotheses=[hypo], references=[corp['text']], use_cer=False))
           for corp, hypo in zip(corpus, platinum)]
 
@@ -50,6 +55,12 @@ performance.to_sql(name='performance', con=db(),
                    index = False,
                    dtype = {'language': 'text',
                             'lesson': 'integer',
-                            'gold': 'text', 'n_words_gold': 'integer', 'n_graphemes_gold': 'integer', 'n_seconds_gold': 'real',
-                            'pred': 'text', 'n_words_pred': 'integer', 'n_graphemes_pred': 'integer',
+                            'audio_filepath': 'text',
+                            'gold': 'text',
+                            'n_words_gold': 'integer',
+                            'n_graphemes_gold': 'integer',
+                            'n_seconds_gold': 'real',
+                            'pred': 'text',
+                            'n_words_pred': 'integer',
+                            'n_graphemes_pred': 'integer',
                             'wer': 'real'})

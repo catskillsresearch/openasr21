@@ -1,8 +1,8 @@
 import soundfile as sf
 
-def transcribe(C, model, audio):
+def transcribe(sample_rate, model, audio):
     fn='tmp.wav'
-    sf.write(fn, audio, C.sample_rate)
+    sf.write(fn, audio, sample_rate)
     translations=model.transcribe(paths2audio_files=[fn], batch_size=1)
     translation=translations[0]
     translation=translation.split(' ')
