@@ -3,7 +3,7 @@ import pyaudio as pa
 import wave
 from FrameVAD import FrameVAD
 
-def offline_inference(data_layer, data_loader, vad_model, demo, wave_file, STEP = 0.025, WINDOW_SIZE = 0.5, threshold=0.5):
+def offline_inference(data_layer, data_loader, vad_model, cfg, wave_file, STEP = 0.025, WINDOW_SIZE = 0.5, threshold=0.5):
     
     FRAME_LEN = STEP # infer every STEP seconds 
     CHANNELS = 1 # number of audio channels (expect mono signal)
@@ -11,10 +11,10 @@ def offline_inference(data_layer, data_loader, vad_model, demo, wave_file, STEP 
     CHUNK_SIZE = int(FRAME_LEN*RATE)
 
     vad = FrameVAD(data_layer, data_loader, vad_model, model_definition = {
-                   'sample_rate': demo.SAMPLE_RATE,
-                   'AudioToMFCCPreprocessor': demo.cfg.preprocessor,
-                   'JasperEncoder': demo.cfg.encoder,
-                   'labels': demo.cfg.labels
+                   'sample_rate': cfg.sample_rate,
+                   'AudioToMFCCPreprocessor': cfg.preprocessor,
+                   'JasperEncoder': cfg.encoder,
+                   'labels': cfg.labels
                },
                threshold=threshold,
                frame_len=FRAME_LEN, frame_overlap = (WINDOW_SIZE-FRAME_LEN)/2,

@@ -1,9 +1,0 @@
-max_words: 1000
-max_duration: 1000
-batch_size: 512
-max_epochs: 200
-log_prediction: True
-
-# n_manifest: 20000
-# n_train: 8660
-# n_validation: 964
