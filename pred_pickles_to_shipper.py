@@ -1,5 +1,6 @@
+#!/home/catskills/anaconda3/envs/nemo/bin/python
+
 from tqdm.auto import tqdm
-from Cfg import Cfg
 from glob import glob
 from pload import pload
 import sys, os, tarfile
@@ -15,9 +16,8 @@ def toqenize(pred):
 def fixup(fn):
     return ('_'.join(fn.split('/')[-1].split('_')[2:]))[0:-4]
     
-def pred_pickles_to_shipper(stage, samplerate, challenge, language, phase, model, release, maxduration):
-    C = Cfg(stage, samplerate, challenge, language, phase, model, release, maxduration)
-    pdir=f'pred/{language}/{phase}/{release}'
+def pred_pickles_to_shipper(stage, samplerate, challenge, language, phase, model, maxduration):
+    pdir=f'pred/{language}/{phase}/{model}'
     tfns=glob(f'{pdir}/*.pkl')
     if not tfns:
         print(f"ERROR: No translations in {pdir}")
@@ -54,7 +54,7 @@ def pred_pickles_to_shipper(stage, samplerate, challenge, language, phase, model
 
     for ctm in ctms:
        ctms[ctm].sort()
-    shipping_dir=f'ship/{C.language}/{C.phase}/{C.release}'
+    shipping_dir=f'ship/{language}/{phase}/{model}'
     os.system(f'mkdir -p {shipping_dir}')
     timestamp=datetime.today().strftime('%Y%m%d_%H%M')
     for ctm in ctms:
@@ -71,20 +71,9 @@ def pred_pickles_to_shipper(stage, samplerate, challenge, language, phase, model
     os.chdir('../../../..')
     print('wrote', tar_fn)
 
-    print("Saving STMs")
-    stm_dir=f'stm/{C.language}/{C.phase}/{C.release}'
-    os.system(f'mkdir -p {stm_dir}')
-    for ctm in ctms:
-        fn=f'{stm_dir}/{ctm}.stm'
-        with open(fn,'wt', encoding='utf-8') as f:
-            for row in ctms[ctm]:
-                line='\t'.join([str(x) for x in row])
-                f.write(f"{line}\n")
-        print('wrote', fn)
-
 if __name__=="__main__":
     import sys
-    stage, samplerate, challenge, language, phase, model, release, maxduration  = sys.argv[1:]
+    stage, samplerate, challenge, language, phase, model, maxduration  = sys.argv[1:]
     samplerate = int(samplerate)
     max_duration=float(maxduration)
-    pred_pickles_to_shipper(stage, samplerate, challenge, language, phase, model, release, maxduration)
+    pred_pickles_to_shipper(stage, samplerate, challenge, language, phase, model, maxduration)

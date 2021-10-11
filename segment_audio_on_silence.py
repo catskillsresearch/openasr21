@@ -15,7 +15,8 @@ def segment_audio_on_silence(vad_model, wave_file, samplerate, maxduration):
     silences=[]
     for rung in np.unique(ladder):
         X,=np.where(ladder==rung)
-        silences.append((X[0],X[-1],X.shape[0]))
+        if X.shape[0]>1:
+            silences.append((X[0],X[-1],X.shape[0]))
     silence_lengths={x:0 for x in set([z for x,y,z in silences])}
     for x,y,z in silences:
         silence_lengths[z] += 1

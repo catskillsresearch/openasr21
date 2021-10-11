@@ -24,7 +24,7 @@ segment_dir=f'{stage}/{challenge}_{language}/{phase}/segments'
 wav_dir=f'{stage}/{challenge}_{language}/{phase}/wav'
 os.makedirs(segment_dir,exist_ok=True)
 recordings=glob(f'{wav_dir}/*.wav')
-for wave_file in recordings:
+for wave_file in reversed(recordings):
     segment_file=wave_file.replace('/wav/','/segments/').replace('.wav','.csv')
     if os.path.exists(segment_file):
         print('already done', segment_file)
