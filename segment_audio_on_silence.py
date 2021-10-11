@@ -1,10 +1,10 @@
 import librosa
 import numpy as np
+from voice_activity_detect import voice_activity_detect
 from perform_cut import perform_cut
 from longest_region import longest_region
-from voice_activity_detect import voice_activity_detect
 
-def segment_audio_on_silence_midpoints(vad_model, wave_file, samplerate, maxduration):
+def segment_audio_on_silence(vad_model, wave_file, samplerate, maxduration):
     audio, sample_rate = librosa.load(wave_file, sr=samplerate)
     duration=audio.shape[0]/sample_rate
     time_grid,vad_pred=voice_activity_detect(vad_model, wave_file, 0.4, 0.01, 0.05)
@@ -19,9 +19,7 @@ def segment_audio_on_silence_midpoints(vad_model, wave_file, samplerate, maxdura
     silence_lengths={x:0 for x in set([z for x,y,z in silences])}
     for x,y,z in silences:
         silence_lengths[z] += 1
-    desired_segments = int((vad_pred.shape[0]/100)/maxduration)
-    desired_segments
-    cuts=[y for x,y in list(reversed(sorted([(z, (x+y)/200) for x,y,z in silences])))]
+    cuts=list(sorted([(start*0.01, end*0.01) for x,(start,end) in list(reversed(sorted([(z, (x,y)) for x,y,z in silences])))]))
     regions=[(0,duration)]
     for cut in cuts:
         if longest_region(regions) <= maxduration:
