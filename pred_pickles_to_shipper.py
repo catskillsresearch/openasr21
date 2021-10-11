@@ -14,7 +14,7 @@ def toqenize(pred):
     return pred.strip().split(' ')
 
 def fixup(fn):
-    return ('_'.join(fn.split('/')[-1].split('_')[2:]))[0:-4]
+    return ('_'.join(fn.split('/')[-1].split('_')))[0:-4]
     
 def pred_pickles_to_shipper(stage, samplerate, challenge, language, phase, model, maxduration):
     pdir=f'pred/{language}/{phase}/{model}'
@@ -25,6 +25,7 @@ def pred_pickles_to_shipper(stage, samplerate, challenge, language, phase, model
     results=[(fixup(fn), pload(fn)) for fn in tfns]
     ctms={fixup(fn):[] for fn in tfns}
     for fn,transcription in tqdm(results):
+        print(fn)
         key=fn.split('_')
         ctm=fn
         F='_'.join(key[0:-1])
