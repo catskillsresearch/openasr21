@@ -8,8 +8,8 @@ manifest:
   min_graphemes: 1
   max_graphemes: 1000
   train_pct: 0.8
-batch_size: 86
-max_epochs: 10
+batch_size: 80
+max_epochs: 15
 log_prediction: false
 
 optim:
