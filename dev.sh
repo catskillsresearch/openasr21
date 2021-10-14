@@ -2,7 +2,7 @@
 export challenge=openasr21
 export language=farsi
 export phase=dev
-export model=6881
+export model=7005
 export maxduration=12
 export stage=../NIST
 export samplerate=16000

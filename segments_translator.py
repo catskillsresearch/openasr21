@@ -13,7 +13,6 @@ import librosa
 import sys
 from tqdm.auto import tqdm
 from functools import partialmethod
-from coalesce_regions import coalesce_regions
 
 tqdm.__init__ = partialmethod(tqdm.__init__, disable=True)
 
@@ -28,15 +27,13 @@ asr_model = nemo_asr.models.EncDecCTCModelBPE.restore_from(cfg.catskills.model_f
 wave_dir=f'{stage}/{challenge}_{language}/{phase}/wav'
 wave_files = glob(f"{wave_dir}/*.wav")
 for i, wave_file in enumerate(wave_files):
-    print(wave_file)
     transcription_file = f"{tdir}/{wave_file.split('/')[-1].replace('.wav', '.pkl')}"
     if os.path.exists(transcription_file):
         print("exists", transcription_file)
         continue
     
     segment_file=wave_file.replace('/wav/','/segments/').replace('.wav','.csv')
-    regions=pd.read_csv(segment_file).values
-    segments = coalesce_regions(regions, maxduration)
+    segments=pd.read_csv(segment_file).values
     audio, sample_rate = librosa.load(wave_file, sr=samplerate)
     transcript=[]
     for start,end in segments:
@@ -51,4 +48,4 @@ for i, wave_file in enumerate(wave_files):
             print("ERROR", wave_file, start, end)
     with open(transcription_file, 'wb') as f:
         pickle.dump(transcript, f)
-    print(f"[{i}] saved {transcription_file} phrases {len(transcript)} segments {len(regions)} coalesced {len(segments)}")
+    print(f"[{i}] saved {transcription_file} phrases {len(transcript)} segments {len(segments)}")

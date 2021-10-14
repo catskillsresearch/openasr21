@@ -7,9 +7,9 @@ manifest:
   max_duration: 12
   min_graphemes: 1
   max_graphemes: 1000
-  train_pct: 0.8
-batch_size: 80
-max_epochs: 15
+  train_pct: 0.9
+batch_size: 2
+max_epochs: 2
 log_prediction: false
 
 optim:
