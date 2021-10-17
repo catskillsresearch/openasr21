@@ -17,8 +17,9 @@ def toqenize(pred):
 def fixup(fn):
     return ('_'.join(fn.split('/')[-1].split('_')))[0:-4]
     
-def pred_pickles_to_shipper(stage, samplerate, challenge, language, phase, model, maxduration):
-    pdir=f'pred/{language}/{phase}/{model}'
+def pred_pickles_to_shipper(stage, samplerate, challenge, language, phase, model, maxduration, segmentation_method):
+    study=f'{language}/{phase}/{model}/{segmentation_method}'
+    pdir=f'pred/{study}'
     tfns=glob(f'{pdir}/*.pkl')
     if not tfns:
         print(f"ERROR: No translations in {pdir}")
@@ -41,10 +42,10 @@ def pred_pickles_to_shipper(stage, samplerate, challenge, language, phase, model
             row = (F, chnl, f"{F}_{chnl}", tstart, tend, pred)
             stms[ctm].append(row)
 
-    shipping_dir=f'ship/{language}/{phase}/{model}'
+    shipping_dir=f'ship/{study}'
     os.system(f'mkdir -p {shipping_dir}')
     timestamp=datetime.today().strftime('%Y%m%d_%H%M')
-    stm_dir=f'stm/{language}/{phase}/{model}'
+    stm_dir=f'stm/{study}'
     os.makedirs(stm_dir, exist_ok=True)
     for stm in stms:
         fn=f'{stm_dir}/{stm}.stm'
@@ -57,7 +58,7 @@ def pred_pickles_to_shipper(stage, samplerate, challenge, language, phase, model
         print(cmd)
         os.system(cmd)
     os.chdir(shipping_dir)
-    tar_fn=f'../../../catskills_{challenge}_{language}_{phase}_{model}_{maxduration}.tgz'
+    tar_fn=f'../../../catskills_{challenge}_{language}_{phase}_{model}_{maxduration}_{segmentation_method}.tgz'
     with tarfile.open(tar_fn, "w:gz") as tar: 
         for fn in glob('*.ctm'): 
             tar.add(fn)
@@ -66,7 +67,7 @@ def pred_pickles_to_shipper(stage, samplerate, challenge, language, phase, model
 
 if __name__=="__main__":
     import sys
-    stage, samplerate, challenge, language, phase, model, maxduration  = sys.argv[1:]
+    stage, samplerate, challenge, language, phase, model, maxduration, segmentation_method  = sys.argv[1:]
     samplerate = int(samplerate)
     max_duration=float(maxduration)
-    pred_pickles_to_shipper(stage, samplerate, challenge, language, phase, model, maxduration)
+    pred_pickles_to_shipper(stage, samplerate, challenge, language, phase, model, maxduration, segmentation_method)

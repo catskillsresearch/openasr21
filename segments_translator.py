@@ -16,10 +16,10 @@ from functools import partialmethod
 
 tqdm.__init__ = partialmethod(tqdm.__init__, disable=True)
 
-stage, samplerate, challenge, language, phase, model, maxduration  = sys.argv[1:]
+stage, samplerate, challenge, language, phase, model, maxduration, segmentation_method  = sys.argv[1:]
 samplerate = int(samplerate)
 maxduration=float(maxduration)
-tdir= f'pred/{language}/{phase}/{model}'
+tdir= f'pred/{language}/{phase}/{model}/{segmentation_method}'
 os.system(f'mkdir -p {tdir}')
 fn = glob(f'../experiments/{language}/*/{language}-EncDecCTCModelBPE-spe-bpe-1024-lesson_{model}.yaml')[0]
 cfg = OmegaConf.load(fn)
@@ -32,7 +32,7 @@ for i, wave_file in enumerate(wave_files):
         print("exists", transcription_file)
         continue
     
-    segment_file=wave_file.replace('/wav/','/segments/').replace('.wav','.csv')
+    segment_file=wave_file.replace('/wav/', f'/segments_{segmentation_method}/').replace('.wav','.csv')
     segments=pd.read_csv(segment_file).values
     audio, sample_rate = librosa.load(wave_file, sr=samplerate)
     transcript=[]
@@ -48,4 +48,4 @@ for i, wave_file in enumerate(wave_files):
             print("ERROR", wave_file, start, end)
     with open(transcription_file, 'wb') as f:
         pickle.dump(transcript, f)
-    print(f"[{i}] saved {transcription_file} phrases {len(transcript)} segments {len(segments)}")
+    print(f"[{i}] saved {transcription_file} phrases {len(transcript)} segments {len(segments)} method {segmentation_method}")

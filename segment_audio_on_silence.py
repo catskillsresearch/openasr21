@@ -25,5 +25,5 @@ def segment_audio_on_silence(vad_model, wave_file, samplerate, maxduration):
     for cut in cuts:
         if longest_region(regions) <= maxduration:
             break
-        regions = perform_cut(regions, cut)   
+        regions = perform_cut(regions, cut, maxduration)
     return regions
