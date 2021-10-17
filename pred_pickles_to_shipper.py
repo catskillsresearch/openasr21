@@ -8,6 +8,7 @@ from glob import glob
 from pathlib import Path
 from datetime import datetime
 import numpy as np
+
 np.seterr(all='raise')
 
 def toqenize(pred):
@@ -23,54 +24,45 @@ def pred_pickles_to_shipper(stage, samplerate, challenge, language, phase, model
         print(f"ERROR: No translations in {pdir}")
         return
     results=[(fixup(fn), pload(fn)) for fn in tfns]
-    ctms={fixup(fn):[] for fn in tfns}
+    stms={fixup(fn):[] for fn in tfns}
     for fn,transcription in tqdm(results):
-        print(fn)
+        chnl='1' if '_in' in fn else '2'
         key=fn.split('_')
         ctm=fn
         F='_'.join(key[0:-1])
         channel=key[-1]
-        for tstart, tend, pred in list(sorted(transcription)):
+        transcription = list(sorted(transcription))
+        for tstart, tend, pred in transcription:
             pred=pred.strip()
             if len(pred)==0:
                 continue
             tbeg=tstart
             tdur=(tend-tstart)
-            chnl='1' if channel=='inLine' else '2'
-            tokens=pred.split(' ')
-            n_tokens=len(tokens)
-            token_lengths=np.array([len(token) for token in tokens])
-            sum_token_lengths=token_lengths.sum()
-            token_weights=token_lengths/sum_token_lengths
-            dt=tdur*token_weights
-            ends = tdur*np.cumsum(token_weights)
-            tgrid=(ends-ends[0])+tbeg
-            token_tstart=list(zip(tokens,tgrid))
-            if ctms[ctm]:
-                start_from = ctms[ctm][-1][2]
-            for token, tstart, dt in zip(tokens,tgrid,dt):
-                if token and token[0] not in ['(', '<']:
-                    row=(F,chnl,tstart,dt,token)
-                    ctms[ctm].append(row)
+            row = (F, chnl, f"{F}_{chnl}", tstart, tend, pred)
+            stms[ctm].append(row)
 
-    for ctm in ctms:
-       ctms[ctm].sort()
     shipping_dir=f'ship/{language}/{phase}/{model}'
     os.system(f'mkdir -p {shipping_dir}')
     timestamp=datetime.today().strftime('%Y%m%d_%H%M')
-    for ctm in ctms:
-       fn=f'{shipping_dir}/{ctm}.ctm'
-       with open(fn,'wt', encoding='utf-8') as f:
-           for row in ctms[ctm]:
+    stm_dir=f'stm/{language}/{phase}/{model}'
+    os.makedirs(stm_dir, exist_ok=True)
+    for stm in stms:
+        fn=f'{stm_dir}/{stm}.stm'
+        with open(fn,'wt', encoding='utf-8') as f:
+           for row in stms[stm]:
                line='\t'.join([str(x) for x in row])
                f.write(f"{line}\n")
+        print('saved', fn)
+        cmd = f"OpenASR_generate_ctm_file.py -f {fn} -o {shipping_dir}"
+        print(cmd)
+        os.system(cmd)
     os.chdir(shipping_dir)
     tar_fn=f'../../../catskills_{challenge}_{language}_{phase}_{model}_{maxduration}.tgz'
     with tarfile.open(tar_fn, "w:gz") as tar: 
         for fn in glob('*.ctm'): 
             tar.add(fn)
     os.chdir('../../../..')
-    print('wrote', tar_fn)
+    print('saved', tar_fn)
 
 if __name__=="__main__":
     import sys

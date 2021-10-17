@@ -4,12 +4,12 @@ import os, sys
 from tqdm.auto import tqdm
 from glob import glob
 
-stage, samplerate, challenge, language, phase, model, release, maxduration  = sys.argv[1:]
+language, phase, model  = sys.argv[1:]
 
 scoring=f'scoring/{language}/{phase}/{model}'
 os.system(f'mkdir -p {scoring}')
 stm_dir=f"stms/{language}/{phase}"
-ctm_dir=f"ship/{language}/{phase}/{release}"
+ctm_dir=f"ship/{language}/{phase}/{model}"
 stms=list(sorted(glob(f"{stm_dir}/*.stm")))
 ctms=list(sorted(glob(f"{ctm_dir}/*.ctm")))
 for i, (ref_file, ctm_file) in enumerate(zip(stms, ctms)):

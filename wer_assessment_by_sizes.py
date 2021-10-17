@@ -21,7 +21,7 @@ with open(manifest_fn, 'r', encoding='utf-8') as in_reader:
 
 audio_fns = [rec['audio_filepath'] for rec in corpus]
 
-platinum=asr_model.transcribe(paths2audio_files=audio_fns,batch_size=256)
+platinum=asr_model.transcribe(paths2audio_files=audio_fns,batch_size=32)
 
 def word_length(x):
     return len(x.split(' '))

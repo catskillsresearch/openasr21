@@ -11,7 +11,6 @@ def reload_model_with_trainer(cfg, L):
     model._wer.log_prediction = L.log_prediction
     with open_dict(model.cfg):
         model.cfg.optim = L.optim
-        model.cfg.test_ds.batch_size = L.batch_size
         model.cfg.train_ds.batch_size = L.batch_size
         model.cfg.train_ds.max_duration = L.manifest.max_duration
         model.cfg.train_ds.num_workers = L.num_workers

@@ -49,15 +49,15 @@ def lesson(L, best_epoch, next_epoch):
     model.save_to(cfg.catskills.model_fn)
     print("saved", cfg.catskills.model_fn)
 
-    cfg.model.train_ds.batch_size = int(L.batch_size/2)
-    cfg.model.validation_ds.batch_size = int(L.batch_size/2)
+    cfg.model.train_ds.batch_size = int(L.batch_size/1.5)
+    cfg.model.validation_ds.batch_size = int(L.batch_size/1.5)
 
     print("CFG")
     praml(cfg.model.train_ds)
 
     with open_dict(L):
-        L.validation_wer = float(evaluate_wer(model, cfg.model.validation_ds))
-        L.train_wer = float(evaluate_wer(model, cfg.model.train_ds))
+        L.validation_wer = 1 # float(evaluate_wer(model, cfg.model.validation_ds))
+        L.train_wer = 1 # float(evaluate_wer(model, cfg.model.train_ds))
         L.wer_cost = wer_cost(L)
 
     with open_dict(cfg.catskills):

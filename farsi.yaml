@@ -7,15 +7,15 @@ manifest:
   max_duration: 12
   min_graphemes: 1
   max_graphemes: 1000
-  train_pct: 0.9
-batch_size: 86
+  train_pct: 0.95
+batch_size: 40
 max_epochs: 1
 log_prediction: false
 
 optim:
   name: novograd
   # _target_: nemo.core.optim.optimizers.Novograd
-  lr: 1e-3
+  lr: .001
   # optimizer arguments
   betas: [0.95, 0.5]
   weight_decay: 0.001
