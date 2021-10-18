@@ -26,7 +26,7 @@ for phase in phases:
     os.makedirs(segment_dir,exist_ok=True)
     recordings=glob(f'{wav_dir}/*.wav')
     for wave_file in reversed(recordings):
-        segment_file=wave_file.replace('/wav/','/segments_{method}/').replace('.wav','.csv')
+        segment_file=wave_file.replace('/wav/', f'/segments_{method}/').replace('.wav','.csv')
         if 0:
            if os.path.exists(segment_file):
                print('already done', segment_file)

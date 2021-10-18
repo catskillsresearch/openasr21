@@ -8,17 +8,17 @@ manifest:
   min_graphemes: 1
   max_graphemes: 1000
   train_pct: 0.95
-batch_size: 42
+batch_size: 46
 max_epochs: 1
 log_prediction: false
 
 optim:
   name: novograd
   # _target_: nemo.core.optim.optimizers.Novograd
-  lr: .001
+  lr: .0004
   # optimizer arguments
   betas: [0.95, 0.5]
-  weight_decay: 0.001
+  weight_decay: 0.0005
 
   # scheduler setup
   sched:
