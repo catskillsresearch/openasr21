@@ -4,16 +4,16 @@ import os, sys
 from tqdm.auto import tqdm
 from glob import glob
 
-language, phase, model, segmentation_method  = sys.argv[1:]
+language, phase, model  = sys.argv[1:]
 
-study=f'{language}/{phase}/{model}/{segmentation_method}'
+study=f'{language}/{phase}/{model}'
 scoring=f'scoring/{study}'
 os.system(f'mkdir -p {scoring}')
 stm_dir=f"stms/{language}/{phase}"
 ctm_dir=f"ship/{study}"
-stms=list(sorted(glob(f"{stm_dir}/*.stm")))
 ctms=list(sorted(glob(f"{ctm_dir}/*.ctm")))
-for i, (ref_file, ctm_file) in enumerate(zip(stms, ctms)):
-    cmd=f'../SCTK/bin/sclite -r {ref_file} stm -h {ctm_file} ctm -F -D -O {scoring} -o sum rsum pralign prf -e utf-8'
+for ctm_file in ctms:
+    stm_file = f"{stm_dir}/{ctm_file.split('/')[-1][0:-4]}.stm"
+    cmd=f'../SCTK/bin/sclite -r {stm_file} stm -h {ctm_file} ctm -F -D -O {scoring} -o sum rsum pralign prf -e utf-8'
     print(cmd)
     os.system(cmd)

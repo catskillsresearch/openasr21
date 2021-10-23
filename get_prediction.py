@@ -1,10 +1,12 @@
 import numpy as np
 from softmax import softmax
+from clr import clr
 
 def get_prediction(asr_model, AUDIO_FILENAME):
     idx_to_label=np.array(list(asr_model.decoder.vocabulary) + [' '])
     files = [AUDIO_FILENAME]
     logits = asr_model.transcribe(files, logprobs=True)[0]
+    clr()
     probs=softmax(logits)
     preds = np.argmax(probs, axis=1)
     decoded_prediction = []

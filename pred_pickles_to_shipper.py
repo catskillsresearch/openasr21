@@ -17,8 +17,8 @@ def toqenize(pred):
 def fixup(fn):
     return ('_'.join(fn.split('/')[-1].split('_')))[0:-4]
     
-def pred_pickles_to_shipper(stage, samplerate, challenge, language, phase, model, maxduration, segmentation_method):
-    study=f'{language}/{phase}/{model}/{segmentation_method}'
+def pred_pickles_to_shipper(stage, samplerate, challenge, language, phase, model):
+    study=f'{language}/{phase}/{model}'
     pdir=f'pred/{study}'
     tfns=glob(f'{pdir}/*.pkl')
     if not tfns:
@@ -58,7 +58,7 @@ def pred_pickles_to_shipper(stage, samplerate, challenge, language, phase, model
         print(cmd)
         os.system(cmd)
     os.chdir(shipping_dir)
-    tar_fn=f'../../../catskills_{challenge}_{language}_{phase}_{model}_{maxduration}_{segmentation_method}.tgz'
+    tar_fn=f'../../../catskills_{challenge}_{language}_{phase}_{model}_whole.tgz'
     with tarfile.open(tar_fn, "w:gz") as tar: 
         for fn in glob('*.ctm'): 
             tar.add(fn)
@@ -67,7 +67,6 @@ def pred_pickles_to_shipper(stage, samplerate, challenge, language, phase, model
 
 if __name__=="__main__":
     import sys
-    stage, samplerate, challenge, language, phase, model, maxduration, segmentation_method  = sys.argv[1:]
+    stage, samplerate, challenge, language, phase, model  = sys.argv[1:]
     samplerate = int(samplerate)
-    max_duration=float(maxduration)
-    pred_pickles_to_shipper(stage, samplerate, challenge, language, phase, model, maxduration, segmentation_method)
+    pred_pickles_to_shipper(stage, samplerate, challenge, language, phase, model)
