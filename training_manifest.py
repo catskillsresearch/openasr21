@@ -8,7 +8,7 @@ from omegaconf import OmegaConf
 from reseed import reseed
 from training_query import training_query
 
-def training_manifest(cfg, L, lesson):
+def training_manifest(cfg, L, lesson, add_tokenizer = False):
 
     reseed(lesson)
     conn = db()
@@ -16,19 +16,25 @@ def training_manifest(cfg, L, lesson):
     manifest=pd.read_sql(query, conn)
     conn.close()
 
-    cfg.catskills.tokenizer_manifest_fn = f'{cfg.exp_manager.exp_dir}/tokenizer_manifest.json'
-    tokenizer_manifest_js = [{
-        'audio_filepath':
-        f'../NIST/{cfg.catskills.challenge}_{cfg.catskills.language}/build/wav_split/{sample.recording}_{sample.start}_{sample.finish}.wav', 
-        'duration': sample.n_seconds, 
-        'text': sample.txt}
-        for _, sample in manifest.iterrows()]
-    jsaverows(cfg.catskills.tokenizer_manifest_fn, tokenizer_manifest_js)
+    if add_tokenizer:
+        cfg.catskills.tokenizer_manifest_fn = f'{cfg.exp_manager.exp_dir}/tokenizer_manifest.json'
+        tokenizer_manifest_js = [{
+            'audio_filepath':
+            f'../NIST/{cfg.catskills.challenge}_{cfg.catskills.language}/build/wav_split/{sample.recording}_{sample.start}_{sample.finish}.wav', 
+            'duration': sample.n_seconds, 
+            'text': sample.txt}
+            for _, sample in manifest.iterrows()]
+        jsaverows(cfg.catskills.tokenizer_manifest_fn, tokenizer_manifest_js)
 
     cfg.catskills.manifest_fn = f'{cfg.exp_manager.exp_dir}/manifest.json'
     manifest_js = [{
         'audio_filepath':
         f'../NIST/{cfg.catskills.challenge}_{cfg.catskills.language}/build/wav_split/{sample.recording}_{sample.start}_{sample.finish}.wav', 
+        'duration': sample.n_seconds, 
+        'text': sample.txt}
+        for _, sample in manifest.iterrows()] + \
+      [{'audio_filepath':
+        f'../NIST/{cfg.catskills.challenge}_{cfg.catskills.language}/build/wav_split_nrm/{sample.recording}_{sample.start}_{sample.finish}.wav', 
         'duration': sample.n_seconds, 
         'text': sample.txt}
         for _, sample in manifest.iterrows()]
@@ -39,7 +45,7 @@ def training_manifest(cfg, L, lesson):
     else:
         print("NO SHUFFLE")
 
-    jsaverows(cfg.catskills.manifest_fn, tokenizer_manifest_js)
+    jsaverows(cfg.catskills.manifest_fn, manifest_js)
     n_manifest = 2*int(len(manifest_js)/2.)
     manifest_js = manifest_js[0:n_manifest]
     train_pct = L.train_pct

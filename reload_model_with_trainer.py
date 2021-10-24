@@ -24,7 +24,8 @@ def reload_model_with_trainer(cfg, L):
     print("MODEL")
     praml(model.cfg.optim)
     praml(model.cfg.train_ds)
-
+    praml(model.cfg.spec_augment)
+    
     model.set_trainer(trainer)
     model.setup_training_data(model.cfg.train_ds)
     model.setup_multiple_validation_data(model.cfg.validation_ds)

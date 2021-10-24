@@ -1,13 +1,10 @@
 #!/usr/bin/bash
 export challenge=openasr21
 export language=farsi
-#export model=10276
-export model=10166
+export model=10302
 export stage=../NIST
 export samplerate=16000
-#declare -a phases=("build" "dev")
-declare -a phases=("dev")
-#declare -a phases=("build")
+declare -a phases=("build" "dev")
 
 for phase in "${phases[@]}" 
 do

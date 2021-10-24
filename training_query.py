@@ -3,7 +3,10 @@ from omegaconf import OmegaConf
 def training_query(L):
     query = f"""
 select recording, start, finish, n_seconds, n_words, txt 
-from corpus where language='{L.language}' and txt != ''"""
+from corpus 
+where phase='build'
+and language='{L.language}' 
+and txt != ''"""
     try:
         query += f'\nand n_words >= {L.min_words}'
     except:

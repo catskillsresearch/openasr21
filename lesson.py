@@ -30,11 +30,7 @@ def lesson(L, best_epoch, next_epoch):
         cfg.model.validation_ds.batch_size = L.batch_size
         cfg.model.train_ds.max_duration = L.manifest.max_duration
         cfg.model.optim = L.optim
-        
-    try:
-        del cfg.model.spec_augment
-    except:
-        pass
+        cfg.model.spec_augment = L.spec_augment
 
     cfg = training_manifest(cfg, L.manifest, next_epoch)
 

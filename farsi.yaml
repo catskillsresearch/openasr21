@@ -8,14 +8,20 @@ manifest:
   min_graphemes: 1
   max_graphemes: 1000
   train_pct: 0.95
-batch_size: 47
-max_epochs: 2
+batch_size: 45
+max_epochs: 1
 log_prediction: false
+
+spec_augment:
+  _target_: nemo.collections.asr.modules.SpectrogramAugmentation
+  rect_freq: 50
+  rect_masks: 5
+  rect_time: 120
 
 optim:
   name: novograd
   # _target_: nemo.core.optim.optimizers.Novograd
-  lr: .000001
+  lr: .0000005
   # optimizer arguments
   betas: [0.95, 0.5]
   weight_decay: 0.0005

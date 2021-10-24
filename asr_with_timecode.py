@@ -8,7 +8,13 @@ from get_prediction import get_prediction
 from nemo.collections.asr.metrics.wer import word_error_rate
 import pandas as pd
 
+# Please be quiet
+from tqdm.auto import tqdm
+from functools import partialmethod
+tqdm.__init__ = partialmethod(tqdm.__init__, disable=True)
+
 def asr_with_timecode(asr_model, AUDIO_FILENAME, stm_dir, shipping_dir, phase):
+
     recording = AUDIO_FILENAME.split('/')[-1][0:-4]
     print("recording", recording)
 
@@ -74,10 +80,10 @@ if __name__=="__main__":
     asr_model = asr_model.to('cuda')
 
     samplerate = int(samplerate)
-    wave_dir=f'{stage}/{challenge}_{language}/{phase}/wav'
+    wave_dir=f'{stage}/{challenge}_{language}/{phase}/wav_nrm'
     wave_files = glob(f"{wave_dir}/*.wav")
 
-    study=f'{language}/{phase}/{model}'
+    study=f'{language}/{phase}_nrm/{model}'
     stm_dir=f'stm/{study}'
     os.makedirs(stm_dir, exist_ok=True)
 
@@ -89,7 +95,7 @@ if __name__=="__main__":
         print()
         
     os.chdir(shipping_dir)
-    tar_fn=f'../../../catskills_{challenge}_{language}_{phase}_{model}_whole.tgz'
+    tar_fn=f'../../../catskills_{challenge}_{language}_{phase}_{model}_whole_nrm.tgz'
     with tarfile.open(tar_fn, "w:gz") as tar: 
         for fn in glob('*.ctm'): 
             tar.add(fn)
