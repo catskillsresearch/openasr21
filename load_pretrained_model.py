@@ -2,7 +2,7 @@ import nemo.collections.asr as nemo_asr
 from glob import glob
 
 def load_pretrained_model(C, model, device=0):
-    search_dir=f'../experiments/{C.language}/2021-09-04_010/*{model}.nemo'
+    search_dir=f'../experiments/{C.language}/3100_subwords/*{model}.nemo'
     models=list(sorted(glob(search_dir)))
     if len(models):
         last_fn=models[-1]

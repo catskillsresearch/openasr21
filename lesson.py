@@ -13,12 +13,13 @@ import torch
 import pandas as pd
 from db import db
 from wer_cost import wer_cost
-import time
+import time, os
+from clr import clr
 
 def lesson(L, best_epoch, next_epoch):
-    torch.autograd.set_detect_anomaly(True) 
+#    torch.autograd.set_detect_anomaly(True) 
     language = L.manifest.language
-    fn = glob(f'../experiments/{language}/*/{language}-EncDecCTCModelBPE-spe-bpe-1024-lesson_{best_epoch}.yaml')[0]
+    fn = glob(f'nemo_experiments/*{best_epoch}.yaml')[0]
     print('loading', fn)
     L.from_lesson = best_epoch
     L.lesson = next_epoch
@@ -30,13 +31,14 @@ def lesson(L, best_epoch, next_epoch):
         cfg.model.validation_ds.batch_size = L.batch_size
         cfg.model.train_ds.max_duration = L.manifest.max_duration
         cfg.model.optim = L.optim
-        cfg.model.spec_augment = L.spec_augment
 
     cfg = training_manifest(cfg, L.manifest, next_epoch)
-
+    
     model, trainer = reload_model_with_trainer(cfg, L)
     cfg.catskills.training_start_time = time.time()
+    clr()
     trainer.fit(model)
+    clr()
     cfg.catskills.training_end_time = time.time()
     
     root = f"{cfg.exp_manager.exp_dir}/{cfg.exp_manager.name}-lesson_{L.lesson}"
@@ -47,9 +49,6 @@ def lesson(L, best_epoch, next_epoch):
 
     cfg.model.train_ds.batch_size = int(L.batch_size/1.5)
     cfg.model.validation_ds.batch_size = int(L.batch_size/1.5)
-
-    print("CFG")
-    praml(cfg.model.train_ds)
 
     with open_dict(L):
         L.validation_wer = 1 # float(evaluate_wer(model, cfg.model.validation_ds))
@@ -111,10 +110,23 @@ def lesson(L, best_epoch, next_epoch):
                              'n_train': 'integer',
                              'n_validation': 'integer'})
 
+    if 0:
+        AUDIO_FILENAME = '../NIST/openasr21_somali/build/wav/BABEL_OP3_405_80897_20150411_030723_outLine.wav'
+        stm_dir = f'stm/{language}/build/{next_epoch}'
+        shipping_dir = f'ship/{language}/build/{next_epoch}'
+        phase = 'build'
+        experiment = '3100_subwords'
+        os.makedirs(stm_dir, exist_ok=True)
+        os.makedirs(shipping_dir, exist_ok=True)
+        mfn = cfg.catskills.model_fn
+        asr_with_timecode(model, AUDIO_FILENAME, stm_dir, shipping_dir, phase, experiment, mfn, language)
+
 if __name__=="__main__":
     import sys
+    from asr_with_timecode import asr_with_timecode
     lesson_plan = sys.argv[1]
     best_epoch = int(sys.argv[2])
     next_epoch = int(sys.argv[3])
     L = OmegaConf.load(lesson_plan)
     lesson(L, best_epoch, next_epoch)
+

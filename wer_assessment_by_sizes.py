@@ -11,7 +11,8 @@ import sys, json
 
 best_epoch, language = sys.argv[1:]
 
-fn = glob(f'../experiments/{language}/*/{language}-EncDecCTCModelBPE-spe-bpe-1024-lesson_{best_epoch}.yaml')[0]
+fn = f'../experiments/{language}/2021-10-24_128_subwords/ContextNet5x1-lesson_{best_epoch}.yaml'
+print(fn)
 cfg = OmegaConf.load(fn)
 asr_model = nemo_asr.models.EncDecCTCModelBPE.restore_from(cfg.catskills.model_fn);
 manifest_fn = asr_model.cfg.train_ds.manifest_filepath.replace('train_','')

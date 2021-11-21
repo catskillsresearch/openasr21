@@ -1,0 +1,38 @@
+digraph training_flow {
+	a [label="BUILD audio" shape=folder]
+	a1 [label="Tokenizer", shape=rectangle]
+	a2 [label="NeMo empty CTC model", shape=note]
+	a3 [label="Token model", shape=note]
+	a4 [label="NeMo tokenized model YAML", shape=note]
+	a5 [label="NeMo empty model with tokenizer", shape=note]
+	b [label="BUILD transcription" shape=folder]
+	c [label="Split to short labelled segments" shape=rectangle]
+	d [label="Short labelled segment manifest" shape=note]
+	e [label="Training (initial short)", shape=rectangle]
+	f [label="short segment trained model" shape=note]
+	g [label="Whole recording manifest" shape=note]	
+	h [label="Training (final long)", shape=rectangle]
+	i [label="Whole recording trained model" shape=note]
+	j [label="DEV/EVAL audio" shape=folder]
+	k [label="DEV/EVAL transcription CTM format" shape=folder]
+	l [label="NIST portal submission TGZ file" shape=note]
+	m [label="Inference (whole recording)", shape=rectangle]
+	a -> a1 -> a3
+	a2 -> a5
+	a3 -> a4
+	a4 -> a5
+	a5 -> e
+	a -> c
+	b -> c
+	c -> d
+	d -> e
+	e -> f
+	f -> h
+	g -> h
+	h -> i
+	j -> m
+	i -> m
+	m -> k
+	j -> k
+	k -> l
+}

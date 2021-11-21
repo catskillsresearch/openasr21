@@ -10,13 +10,13 @@ import pandas as pd
 
 # Please be quiet
 from tqdm.auto import tqdm
-from functools import partialmethod
+from functools import partialmethod   
 tqdm.__init__ = partialmethod(tqdm.__init__, disable=True)
 
-def asr_with_timecode(asr_model, AUDIO_FILENAME, stm_dir, shipping_dir, phase):
+def asr_with_timecode(asr_model, AUDIO_FILENAME, stm_dir, shipping_dir, phase, model_fn, language, debug = False):
 
     recording = AUDIO_FILENAME.split('/')[-1][0:-4]
-    print("recording", recording)
+    # print("recording", recording)
 
     rec=recording.replace('_inLine', '').replace('_outLine', '')
     channel = '1' if '_inLine' in recording else '2'
@@ -47,55 +47,59 @@ def asr_with_timecode(asr_model, AUDIO_FILENAME, stm_dir, shipping_dir, phase):
             i = j
         else:
             i=i+1
+        if start1 > end1:
+            end1 = start1 + 0.02
         final.append([rec, channel, rec_chan, start1, end1, text1])
 
     stm_columns = ['recording', 'channel', 'rec_chan', 'start', 'end', 'text']
     df=pd.DataFrame(final, columns=stm_columns)
     stm_fn = f'{stm_dir}/{recording}.stm'
     df.to_csv(stm_fn, index=False, sep='\t', header=False)
-    print('saved', stm_fn)
+    # print('saved', stm_fn)
     hyp =' '.join(df['text'].values).replace('(<hes>)','')
 
-    stms_fn=f'stms/farsi/{phase}/{recording}.stm'
-    print("reading", stms_fn)
-    stm=pd.read_csv(stms_fn, delimiter='\t', header=None, names=stm_columns).dropna()
-    stm.columns=stm_columns
-    gold=' '.join(stm['text'].values).replace('(<hes>)','')
-
-    wer = word_error_rate(hypotheses=[hypothesis_text], references=[gold])
-    print(f"WER {round(wer*100,2)}%: {rec_chan}")
+    if phase != 'eval':
+        stms_fn=f'stms/{language}/{phase}/{recording}.stm'
+        # print("reading", stms_fn)
+        stm=pd.read_csv(stms_fn, delimiter='\t', header=None, names=stm_columns).dropna()
+        stm.columns=stm_columns
+        gold=' '.join(stm['text'].values).replace('(<hes>)','')
+        wer = word_error_rate(hypotheses=[hypothesis_text], references=[gold])
+        print(f"WER,{language},{phase},{round(wer*100,2):05.2f},{AUDIO_FILENAME},{model_fn}")
     
-    cmd = f"OpenASR_generate_ctm_file.py -f {stm_fn} -o {shipping_dir}"
-    print(cmd)
-    os.system(cmd)
+    if not debug:
+        cmd = f"OpenASR_generate_ctm_file.py -f {stm_fn} -o {shipping_dir}"
+        os.system(cmd)
 
 if __name__=="__main__":
     import sys, tarfile
     from glob import glob
-    
-    stage, samplerate, challenge, language, phase, model  = sys.argv[1:]
 
-    mfn='../experiments/farsi/2021-09-04_010/farsi-EncDecCTCModelBPE-spe-bpe-1024-lesson_10276.nemo'
+    stage, samplerate, challenge, language, phase, model  = sys.argv[1:]
+    mfn=f'nemo_experiments_{language}/ContextNet5x1-lesson_{model}.nemo'
+    print("mfn", mfn)
     asr_model = nemo_asr.models.EncDecCTCModelBPE.restore_from(mfn)
     asr_model = asr_model.to('cuda')
 
     samplerate = int(samplerate)
-    wave_dir=f'{stage}/{challenge}_{language}/{phase}/wav_nrm'
+    wave_dir=f'{stage}/{challenge}_{language}/{phase}/wav'
     wave_files = glob(f"{wave_dir}/*.wav")
+    wave_files.sort()
 
-    study=f'{language}/{phase}_nrm/{model}'
+    study=f'{language}/{phase}/{model}'
     stm_dir=f'stm/{study}'
     os.makedirs(stm_dir, exist_ok=True)
 
     shipping_dir=f'ship/{study}'
     os.system(f'mkdir -p {shipping_dir}')
+    print("SHIPPING_DIR", shipping_dir)
 
     for AUDIO_FILENAME in wave_files:
-        asr_with_timecode(asr_model, AUDIO_FILENAME, stm_dir, shipping_dir, phase)
-        print()
+        print(AUDIO_FILENAME)
+        asr_with_timecode(asr_model, AUDIO_FILENAME, stm_dir, shipping_dir, phase, mfn, language)
         
     os.chdir(shipping_dir)
-    tar_fn=f'../../../catskills_{challenge}_{language}_{phase}_{model}_whole_nrm.tgz'
+    tar_fn=f'../../../catskills_{challenge}_{language}_{phase}_{model}_whole.tgz'
     with tarfile.open(tar_fn, "w:gz") as tar: 
         for fn in glob('*.ctm'): 
             tar.add(fn)

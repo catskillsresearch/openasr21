@@ -3,41 +3,36 @@
 from db import db
 from random import shuffle
 import pandas as pd
-from jsave import jsaverows
+from jsave import *
 from omegaconf import OmegaConf
 from reseed import reseed
 from training_query import training_query
+import os, json
 
-def training_manifest(cfg, L, lesson, add_tokenizer = False):
+def training_manifest(cfg, L, lesson):
 
-    reseed(lesson)
-    conn = db()
-    query = training_query(L)
-    manifest=pd.read_sql(query, conn)
-    conn.close()
+    cfg.catskills.manifest_fn = f'{cfg.exp_manager.exp_dir}/manifest.json'
 
-    if add_tokenizer:
-        cfg.catskills.tokenizer_manifest_fn = f'{cfg.exp_manager.exp_dir}/tokenizer_manifest.json'
-        tokenizer_manifest_js = [{
+    if L.reuse and os.path.exists(cfg.catskills.manifest_fn):
+        print("REUSE MANIFEST")
+        manifest_js = jloadrows(cfg.catskills.manifest_fn)
+        print(cfg.catskills.manifest_fn, 'rows', len(manifest_js))
+    else:
+        print("NEW MANIFEST")
+        conn = db()
+        query = training_query(L)
+        manifest=pd.read_sql(query, conn)
+        conn.close()
+        branch = 'wav_split' if L.min_duration < 50 else 'wav'
+        manifest_js = [{
             'audio_filepath':
-            f'../NIST/{cfg.catskills.challenge}_{cfg.catskills.language}/build/wav_split/{sample.recording}_{sample.start}_{sample.finish}.wav', 
+            f'../NIST/{cfg.catskills.challenge}_{cfg.catskills.language}/build/{branch}/{sample.recording}_{sample.start}_{sample.finish}.wav', 
             'duration': sample.n_seconds, 
             'text': sample.txt}
             for _, sample in manifest.iterrows()]
-        jsaverows(cfg.catskills.tokenizer_manifest_fn, tokenizer_manifest_js)
-
-    cfg.catskills.manifest_fn = f'{cfg.exp_manager.exp_dir}/manifest.json'
-    manifest_js = [{
-        'audio_filepath':
-        f'../NIST/{cfg.catskills.challenge}_{cfg.catskills.language}/build/wav_split/{sample.recording}_{sample.start}_{sample.finish}.wav', 
-        'duration': sample.n_seconds, 
-        'text': sample.txt}
-        for _, sample in manifest.iterrows()] + \
-      [{'audio_filepath':
-        f'../NIST/{cfg.catskills.challenge}_{cfg.catskills.language}/build/wav_split_nrm/{sample.recording}_{sample.start}_{sample.finish}.wav', 
-        'duration': sample.n_seconds, 
-        'text': sample.txt}
-        for _, sample in manifest.iterrows()]
+        jsaverows(cfg.catskills.manifest_fn, manifest_js)
+        print("*** SAVED ***", cfg.catskills.manifest_fn)
+    reseed(lesson)
 
     if L.shuffle:
         shuffle(manifest_js)
@@ -45,7 +40,6 @@ def training_manifest(cfg, L, lesson, add_tokenizer = False):
     else:
         print("NO SHUFFLE")
 
-    jsaverows(cfg.catskills.manifest_fn, manifest_js)
     n_manifest = 2*int(len(manifest_js)/2.)
     manifest_js = manifest_js[0:n_manifest]
     train_pct = L.train_pct
@@ -63,6 +57,8 @@ def training_manifest(cfg, L, lesson, add_tokenizer = False):
     L.n_manifest = n_manifest
     L.n_train = n_train
     L.n_validation = n_manifest - n_train
+
+    print("n_manifest", n_manifest, "n_train", n_train)
 
     cfg.catskills.training_sample = L
 

@@ -1,0 +1,46 @@
+manifest:
+  language: somali
+  reuse: false
+  shuffle: true
+  min_words: 1
+  max_words: 100000000000
+  min_duration: 0.3
+  max_duration: 1.5
+  min_graphemes: 1
+  max_graphemes: 1000000000
+  train_pct: 0.99
+
+use_16_bit: false
+train_manifest_filepath: nemo_experiments/train_manifest.json
+validation_manifest_filepath: nemo_experiments/validation_manifest.json
+
+batch_size: 284
+max_epochs: 100
+log_prediction: false
+
+spec_augment:
+  _target_: nemo.collections.asr.modules.SpectrogramAugmentation
+  rect_freq: 50
+  rect_masks: 5
+  rect_time: 120
+
+optim:
+  name: novograd
+  # _target_: nemo.core.optim.optimizers.Novograd
+  lr: .001
+  # optimizer arguments
+  betas: [0.95, 0.5]
+  weight_decay: 0.0005
+
+  # scheduler setup
+  sched:
+    name: PolynomialHoldDecayAnnealing
+
+    # Scheduler params
+    power: 2.0
+    warmup_ratio: 0.05
+    hold_ratio: 0.45
+    min_lr: 1e-20
+    last_epoch: -1
+
+num_workers: 2

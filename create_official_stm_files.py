@@ -2,7 +2,7 @@
 # -*-coding:Utf-8 -*
 
 from glob import glob
-language='farsi'
+language='somali'
 phase='dev'
 challenge='openasr21'
 stage=f'../NIST/{challenge}_{language}/{phase}'

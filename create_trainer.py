@@ -1,9 +1,15 @@
 import pytorch_lightning as pl
 from nemo.collections.common.callbacks import LogEpochTimeCallback
-
-def create_trainer(cfg):
+from praml import praml
+def create_trainer(cfg, L):
     cfg.exp_manager.checkpoint_callback_params.monitor = 'val_wer'
-    trainer = pl.Trainer(gpus=1,
+    if L.use_16_bit:
+        trainer = pl.Trainer(gpus=1,
+                         max_epochs=cfg.catskills.max_epochs,
+                         amp_level='01',
+                         precision=16)
+    else:
+        trainer = pl.Trainer(gpus=1,
                          max_epochs=cfg.catskills.max_epochs)
-#                         amp_level='O1',  precision=16)
+
     return trainer

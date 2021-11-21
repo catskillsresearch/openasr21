@@ -4,7 +4,7 @@ import os, sys
 lesson = sys.argv[1]
 start = int(sys.argv[2])
 
-for i in range(start, 10*start):
+for i in range(start, 90000):
     cmd = f'lesson.py {lesson} {i} {i+1}'
     print(cmd)
     os.system(cmd)

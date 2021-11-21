@@ -1,14 +1,20 @@
 manifest:
   language: farsi
+  reuse: true
   shuffle: true
   min_words: 1
-  max_words: 1000
-  min_duration: 0.1
-  max_duration: 12
+  max_words: 100000000000
+  min_duration: 300
+  max_duration: 1000
   min_graphemes: 1
-  max_graphemes: 1000
-  train_pct: 0.95
-batch_size: 45
+  max_graphemes: 1000000000
+  train_pct: 0.999
+
+train_manifest_filepath: nemo_experiments/train_manifest.json
+validation_manifest_filepath: nemo_experiments/validation_manifest.json
+use_16_bit: true
+
+batch_size: 1
 max_epochs: 1
 log_prediction: false
 
@@ -21,7 +27,7 @@ spec_augment:
 optim:
   name: novograd
   # _target_: nemo.core.optim.optimizers.Novograd
-  lr: .0000005
+  lr: .0001
   # optimizer arguments
   betas: [0.95, 0.5]
   weight_decay: 0.0005

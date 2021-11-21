@@ -9,3 +9,8 @@ def jsaverows(fn, js):
         for row in js:
             json.dump(row, f)
             f.write('\n')
+    print('saved', fn, 'rows', len(js))
+
+def jloadrows(fn):
+    with open(fn, 'r', encoding='utf-8') as in_reader:
+        return [json.loads(line) for line in in_reader]

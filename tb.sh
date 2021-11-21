@@ -1,1 +1,2 @@
-tensorboard --logdir lightning_logs/ &
+tensorboard --logdir lightning_logs/
+
