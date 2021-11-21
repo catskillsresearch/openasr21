@@ -128,3 +128,13 @@ dmypy.json
 # Pyre type checker
 .pyre/
 lightning_logs/
+
+nist/
+stm/
+stms/
+ship/
+problem/
+scoring/
+nemo_experiments_farsi/
+nemo_experiments_somali/
+old/
